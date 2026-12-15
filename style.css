@@ -1,104 +1,123 @@
-body {
-    margin: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+.games-section {
+    padding: 80px 20px;
     background-color: #0b0c10;
-    color: #c5c6c7;
-    scroll-behavior: smooth;
+    text-align: center;
 }
-header {
+
+.section-subtitle {
+    color: #c5c6c7;
+    margin-bottom: 40px;
+}
+
+.games-grid {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    text-align: left;
+}
+
+.game-card {
     background-color: #1f2833;
-    padding: 20px 50px;
+    border: 1px solid #2c3a4b;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.game-card:hover {
+    border-color: #45f3ff;
+    transform: translateY(-3px);
+}
+
+.game-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #45f3ff;
+    margin-bottom: 12px;
 }
-.logo {
-    font-size: 24px;
-    font-weight: bold;
+
+.badge {
+    background-color: rgba(69, 243, 255, 0.12);
     color: #45f3ff;
-    letter-spacing: 2px;
-}
-nav a {
-    color: #ffffff;
-    text-decoration: none;
-    margin-left: 20px;
-    font-weight: 500;
-}
-nav a.active, nav a:hover {
-    color: #45f3ff;
-}
-.hero {
-    text-align: center;
-    padding: 100px 20px;
-    background: linear-gradient(135deg, #1f2833 0%, #0b0c10 100%);
-}
-.hero h1 {
-    font-size: 48px;
-    color: #ffffff;
-    margin-bottom: 20px;
-}
-.support-section {
-    padding: 80px 20px;
-    text-align: center;
-    background-color: #12141c;
-}
-.support-container {
-    max-width: 600px;
-    margin: 40px auto;
-    background-color: #1f2833;
-    padding: 40px;
-    border-radius: 12px;
-    border: 1px solid #45f3ff;
-    box-shadow: 0 8px 30px rgba(69, 243, 255, 0.05);
-    text-align: left;
-}
-.form-group {
-    margin-bottom: 20px;
-}
-.form-group label {
-    display: block;
-    margin-bottom: 8px;
-    color: #ffffff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
     font-weight: 600;
+}
+
+.version {
+    font-size: 13px;
+    color: #c5c6c7;
+}
+
+.game-card h3 {
+    margin: 6px 0 10px;
+    color: #ffffff;
+    font-size: 22px;
+}
+
+.game-card p {
+    margin: 0 0 16px;
+    line-height: 1.5;
     font-size: 14px;
 }
-.form-group input, .form-group select, .form-group textarea {
-    width: 100%;
-    padding: 12px;
-    background-color: #0b0c10;
-    border: 1px solid #c5c6c7;
-    border-radius: 6px;
-    color: #ffffff;
-    font-size: 15px;
-    box-sizing: border-box;
+
+.game-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #9aa0a6;
+    margin-bottom: 18px;
 }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-    outline: none;
-    border-color: #45f3ff;
-    box-shadow: 0 0 8px rgba(69, 243, 255, 0.2);
-}
-.submit-btn {
-    width: 100%;
+
+.download-btn {
+    display: block;
+    text-align: center;
     background-color: #45f3ff;
     color: #0b0c10;
-    border: none;
-    padding: 14px;
-    font-size: 16px;
-    font-weight: bold;
+    text-decoration: none;
+    padding: 12px;
     border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.3s ease;
+    font-weight: bold;
+    transition: background-color 0.25s ease;
 }
-.submit-btn:hover {
+
+.download-btn:hover {
     background-color: #ffffff;
-    box-shadow: 0 4px 15px rgba(69, 243, 255, 0.3);
-    transform: translateY(-2px);
 }
-footer {
-    text-align: center;
-    padding: 20px;
-    background-color: #0b0c10;
-    font-size: 14px;
-    border-top: 1px solid #1f2833;
+
+.install-note {
+    max-width: 700px;
+    margin: 28px auto 0;
+    font-size: 13px;
+    color: #9aa0a6;
+}
+
+@media (max-width: 768px) {
+    header {
+        padding: 16px 20px;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    nav a {
+        margin: 0 10px;
+    }
+
+    .hero {
+        padding: 64px 16px;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+
+    .support-container {
+        padding: 24px 18px;
+    }
 }
