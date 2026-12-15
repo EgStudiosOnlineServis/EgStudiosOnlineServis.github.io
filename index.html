@@ -22,24 +22,10 @@
 
     <section id="games" class="games-section">
         <h2>Mağazadaki Oyunlar</h2>
-        <p class="section-subtitle">Ücretsiz mobil oyunlar ve erken sürüm APK paketleri.</p>
+        <p class="section-subtitle">GitHub Releases üzerinden otomatik listelenen mobil oyunlar.</p>
 
-        <div class="games-grid">
-            <article class="game-card">
-                <div class="game-header">
-                    <span class="badge">Mobil • APK</span>
-                    <span class="version">v0.1</span>
-                </div>
-                <h3>EgHi</h3>
-                <p>İlk erken erişim sürümü. Temel oynanış ve mobil kontrol akışını test etmek için yayınlanan ücretsiz APK paketi.</p>
-                <div class="game-meta">
-                    <span>Platform: Android</span>
-                    <span>Ücret: Ücretsiz</span>
-                </div>
-                <a href="RELEASE_APK_LINKI_BURAYA" class="download-btn" download>APK İndir (v0.1)</a>
-            </article>
-
-            <!-- Yeni mobil oyun eklendikçe buradan yeni .game-card kopyalayabilirsin -->
+        <div id="games-grid" class="games-grid">
+            <p class="status-msg">Releases taranıyor...</p>
         </div>
 
         <p class="install-note">Not: Tarayıcıdan indirilen APK dosyalarını kurarken cihazınızda bilinmeyen kaynaklardan yükleme izni gerekebilir.</p>
@@ -85,5 +71,82 @@
     <footer>
         <p>&copy; 2026 EG Studios. Tüm Hakları Saklıdır.</p>
     </footer>
+
+    <script>
+        const REPO_OWNER = "EgStudiosOnlineServis";
+        const REPO_NAME = "EgStudiosOnlineServis.github.io";
+        const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases`;
+
+        function formatSize(bytes) {
+            if (!bytes) return "Bilinmiyor";
+            const mb = bytes / (1024 * 1024);
+            return `${mb.toFixed(1)} MB`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text || "";
+            return div.innerHTML;
+        }
+
+        async function loadReleases() {
+            const grid = document.getElementById("games-grid");
+
+            try {
+                const res = await fetch(API_URL, {
+                    headers: { "Accept": "application/vnd.github+json" }
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+
+                const releases = await res.json();
+                const apkItems = [];
+
+                for (const rel of releases) {
+                    if (rel.draft) continue;
+                    const assets = Array.isArray(rel.assets) ? rel.assets : [];
+                    const apks = assets.filter(a => a.name && a.name.toLowerCase().endsWith(".apk"));
+
+                    for (const apk of apks) {
+                        apkItems.push({
+                            title: rel.name || rel.tag_name || apk.name.replace(/\.apk$/i, ""),
+                            tag: rel.tag_name || "v0.1",
+                            notes: rel.body ? rel.body.trim() : "Mobil oyun APK paketi.",
+                            fileName: apk.name,
+                            size: formatSize(apk.size),
+                            url: apk.browser_download_url
+                        });
+                    }
+                }
+
+                if (apkItems.length === 0) {
+                    grid.innerHTML = `<p class="status-msg">Henüz yayınlanmış bir APK release bulunamadı. Releases üzerinden .apk dosyası yüklediğinde burada otomatik kart açılır.</p>`;
+                    return;
+                }
+
+                grid.innerHTML = apkItems.map(item => `
+                    <article class="game-card">
+                        <div class="game-header">
+                            <span class="badge">Mobil • APK</span>
+                            <span class="version">${escapeHtml(item.tag)}</span>
+                        </div>
+                        <h3>${escapeHtml(item.title)}</h3>
+                        <p>${escapeHtml(item.notes)}</p>
+                        <div class="game-meta">
+                            <span>Dosya: ${escapeHtml(item.fileName)}</span>
+                            <span>Boyut: ${escapeHtml(item.size)}</span>
+                        </div>
+                        <a href="${escapeHtml(item.url)}" class="download-btn" download>APK İndir</a>
+                    </article>
+                `).join("");
+            } catch (err) {
+                grid.innerHTML = `<p class="status-msg">Releases verisi şu an okunamadı (${escapeHtml(err.message)}). Sayfayı yenileyip tekrar deneyebilirsin.</p>`;
+            }
+        }
+
+        loadReleases();
+    </script>
 </body>
 </html>
