@@ -1,152 +1,78 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EG Studios - Official</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <header>
-        <div class="logo">EG STUDIOS</div>
-        <nav>
-            <a href="#games">Oyunlar</a>
-            <a href="#support" class="active">Destek</a>
-        </nav>
-    </header>
-
-    <section class="hero">
-        <h1>Geleceğin Bağımsız Oyun Ekosistemi</h1>
-        <p>EG Store çok yakında sizlerle! Tamamen güvenli, hızlı ve bağımsız geliştirici dostu.</p>
-    </section>
-
-    <section id="games" class="games-section">
-        <h2>Mağazadaki Oyunlar</h2>
-        <p class="section-subtitle">GitHub Releases üzerinden otomatik listelenen mobil oyunlar.</p>
-
-        <div id="games-grid" class="games-grid">
-            <p class="status-msg">Releases taranıyor...</p>
-        </div>
-
-        <p class="install-note">Not: Tarayıcıdan indirilen APK dosyalarını kurarken cihazınızda bilinmeyen kaynaklardan yükleme izni gerekebilir.</p>
-    </section>
-
-    <section id="support" class="support-section">
-        <h2>EG Store Destek Merkezi</h2>
-        <p>Hesap açarken, giriş yaparken veya oyun indirirken bir sorun mu yaşıyorsunuz? Formu doldurarak destek ekibimize anında ulaşabilirsiniz.</p>
-        
-        <div class="support-container">
-            <form action="https://formspree.io/f/xvzyjozr" method="POST" class="support-form">
-                <div class="form-group">
-                    <label for="name">Kullanıcı Adı / Adınız</label>
-                    <input type="text" id="name" name="name" required placeholder="Geliştirici adınız veya isminiz">
-                </div>
-                
-                <div class="form-group">
-                    <label for="email">E-Posta Adresiniz</label>
-                    <input type="email" id="email" name="_replyto" required placeholder="Size ulaşabileceğimiz e-posta">
-                </div>
-                
-                <div class="form-group">
-                    <label for="subject">Sorun Yaşadığınız Kategori</label>
-                    <select id="subject" name="category" required>
-                        <option value="" disabled selected>Lütfen bir konu seçin</option>
-                        <option value="Giriş / Kayıt Sorunu">Giriş / Kayıt Sorunları</option>
-                        <option value="Oyun İndirme / APK">Oyun İndirme ve Güncelleme</option>
-                        <option value="Hata Bildirimi (Bug)">Hata Bildirimi (Bug Report)</option>
-                        <option value="Diğer">Diğer Sorunlar</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="message">Mesajınız</label>
-                    <textarea id="message" name="message" rows="5" required placeholder="Yaşadığınız sorunu detaylıca açıklayın..."></textarea>
-                </div>
-                
-                <button type="submit" class="submit-btn">Destek Talebi Gönder</button>
-            </form>
-        </div>
-    </section>
-
-    <footer>
-        <p>&copy; 2026 EG Studios. Tüm Hakları Saklıdır.</p>
-    </footer>
-
-    <script>
-        const REPO_OWNER = "EgStudiosOnlineServis";
-        const REPO_NAME = "EgStudiosOnlineServis.github.io";
-        const API_URL = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases`;
-
-        function formatSize(bytes) {
-            if (!bytes) return "Bilinmiyor";
-            const mb = bytes / (1024 * 1024);
-            return `${mb.toFixed(1)} MB`;
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement("div");
-            div.textContent = text || "";
-            return div.innerHTML;
-        }
-
-        async function loadReleases() {
-            const grid = document.getElementById("games-grid");
-
-            try {
-                const res = await fetch(API_URL, {
-                    headers: { "Accept": "application/vnd.github+json" }
-                });
-
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
-                }
-
-                const releases = await res.json();
-                const apkItems = [];
-
-                for (const rel of releases) {
-                    if (rel.draft) continue;
-                    const assets = Array.isArray(rel.assets) ? rel.assets : [];
-                    const apks = assets.filter(a => a.name && a.name.toLowerCase().endsWith(".apk"));
-
-                    for (const apk of apks) {
-                        apkItems.push({
-                            title: rel.name || rel.tag_name || apk.name.replace(/\.apk$/i, ""),
-                            tag: rel.tag_name || "v0.1",
-                            notes: rel.body ? rel.body.trim() : "Mobil oyun APK paketi.",
-                            fileName: apk.name,
-                            size: formatSize(apk.size),
-                            url: apk.browser_download_url
-                        });
-                    }
-                }
-
-                if (apkItems.length === 0) {
-                    grid.innerHTML = `<p class="status-msg">Henüz yayınlanmış bir APK release bulunamadı. Releases üzerinden .apk dosyası yüklediğinde burada otomatik kart açılır.</p>`;
-                    return;
-                }
-
-                grid.innerHTML = apkItems.map(item => `
-                    <article class="game-card">
-                        <div class="game-header">
-                            <span class="badge">Mobil • APK</span>
-                            <span class="version">${escapeHtml(item.tag)}</span>
-                        </div>
-                        <h3>${escapeHtml(item.title)}</h3>
-                        <p>${escapeHtml(item.notes)}</p>
-                        <div class="game-meta">
-                            <span>Dosya: ${escapeHtml(item.fileName)}</span>
-                            <span>Boyut: ${escapeHtml(item.size)}</span>
-                        </div>
-                        <a href="${escapeHtml(item.url)}" class="download-btn" download>APK İndir</a>
-                    </article>
-                `).join("");
-            } catch (err) {
-                grid.innerHTML = `<p class="status-msg">Releases verisi şu an okunamadı (${escapeHtml(err.message)}). Sayfayı yenileyip tekrar deneyebilirsin.</p>`;
-            }
-        }
-
-        loadReleases();
-    </script>
-</body>
-</html>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Egstore</title>
+<style>
+:root{--bg:#F5F5F7;--card:#fff;--tx:#1D1D1F;--mu:#6E6E73;--ln:#E5E5EA;--ac:#5B3DF5;--acs:#EDE9FE;--act:#4328C8;--ok:#1F7A3D;--wa:#9A5B00;--er:#B3261E;--in:#E5E5EA;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1C1C1E;--tx:#F5F5F7;--mu:#A1A1A6;--ln:#38383A;--ac:#7C66FF;--acs:#2A2450;--act:#C9C0FF;--ok:#4ADE80;--wa:#FBBF24;--er:#FF8A80;--in:#2C2C2E;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding-top:env(safe-area-inset-top,0)}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:0 20px 100px;box-sizing:border-box}
+h1{font-size:34px;margin:40px 0 8px}h2{font-size:20px;margin:24px 0 8px}
+button,input,textarea,select{font:inherit;color:var(--tx)}
+input,textarea,select{width:100%;box-sizing:border-box;min-height:48px;border:1px solid var(--ln);border-radius:12px;background:var(--card);padding:0 14px;margin:6px 0 14px}
+textarea{padding:12px}label{font-size:14px;font-weight:600}
+.btn{min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;font-size:16px;cursor:pointer}.full{width:100%}
+.sm{min-height:44px;border-radius:22px;background:var(--acs);color:var(--act);padding:0 16px;font-weight:700;border:0;cursor:pointer}.danger{background:none;color:var(--er)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
+.ic{width:56px;height:56px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:22px}
+.f1{flex:1;min-width:0}.mu{color:var(--mu);font-size:13px}.ok{color:var(--ok);font-size:12px}
+.card{background:var(--card);border-radius:16px;padding:6px 16px;margin:8px 0}
+.seg{display:flex;background:var(--in);border-radius:12px;padding:3px;margin:20px 0}.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mu);cursor:pointer}.seg .on{background:var(--card);color:var(--tx);font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);display:flex;justify-content:center;padding:6px 8px calc(10px + env(safe-area-inset-bottom,0))}
+nav div{display:flex;width:100%;max-width:560px}nav button{flex:1;min-height:48px;border:0;background:none;color:var(--mu);cursor:pointer}nav .on{color:var(--ac);font-weight:700}
+.err{font-size:14px;min-height:20px;color:var(--er)}.badge{display:inline-block;padding:2px 10px;border-radius:12px;background:var(--acs);color:var(--act);font-size:12px;font-weight:700}.sr{position:absolute;left:-9999px}
+</style></head><body><div id="app"></div><nav id="nav" hidden><div></div></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient("https://uozujkaapiznkhwyibpq.supabase.co","sb_publishable_HN1vSsH7cyjwSi_sY9do0A_szpW5NZn");
+const RK={user:0,mod:1,admin:2,founder:3},LB={user:"Kullanıcı",mod:"Moderatör",admin:"Admin",founder:"Kurucu"},PL={android:"Android",windows:"Windows"};
+let P=null,tab="store",mode="in",q="",msg="",cf="";
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cols=["#F59E0B","#10B981","#EC4899","#3B82F6","#8B5CF6"],rank=()=>RK[P.role];
+const col=id=>cols[[...id].reduce((s,c)=>s+c.charCodeAt(0),0)%5];
+async function boot(){const{data:{session}}=await sb.auth.getSession();P=null;
+ if(session){const{data}=await sb.from("profiles").select("*").eq("id",session.user.id).single();P=data;if(P&&P.banned){await sb.auth.signOut();P=null;msg="Hesabın askıya alındı."}}view()}
+function view(){const nv=$("#nav");if(!P){nv.hidden=true;return auth()}nv.hidden=false;
+ const t=[["store","Keşfet"],["up","Yükle"],["acc","Hesap"]];if(rank()>=1)t.push(["mg","Yönetim"]);
+ nv.firstElementChild.innerHTML=t.map(([k,n])=>`<button data-a="tab" data-i="${k}" class="${tab===k?"on":""}">${n}</button>`).join("");
+ ({store,up,acc,mg})[tab]()}
+function auth(){const s=mode==="up";$("#app").innerHTML=`<div style="padding-top:48px"><div class="ic" style="background:var(--ac);width:64px;height:64px;font-size:30px">E</div><h1 style="margin-top:20px">Egstore</h1><p class="mu" style="font-size:16px;margin:0">Taranmış, güvenli uygulama mağazası.</p>
+<div class="seg"><button data-a="mode" data-i="in" class="${s?"":"on"}">Giriş yap</button><button data-a="mode" data-i="up" class="${s?"on":""}">Hesap oluştur</button></div>
+${s?`<label for="un">Kullanıcı adı</label><input id="un" autocomplete="username">`:""}<label for="em">E-posta</label><input id="em" type="email" autocomplete="email"><label for="pw">Şifre</label><input id="pw" type="password" autocomplete="${s?"new-password":"current-password"}">
+<div class="err" id="er">${esc(msg)}</div><button class="btn full" data-a="auth">${s?"Hesap oluştur":"Giriş yap"}</button></div>`;msg=""}
+async function doAuth(){const em=$("#em").value.trim(),pw=$("#pw").value,er=$("#er");er.textContent="";
+ if(mode==="up"){const un=$("#un").value.trim();if(un.length<3||pw.length<6){er.textContent="Ad en az 3, şifre en az 6 karakter.";return}
+  const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{username:un}}});if(error){er.textContent=error.message;return}
+  if(!data.session){msg="Hesap oluşturuldu. E-postanı doğrula, sonra giriş yap.";mode="in";return view()}}
+ else{const{error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error){er.textContent="E-posta veya şifre hatalı.";return}}
+ tab="store";boot()}
+const appRow=(a,adm)=>`<div class="row"><div class="ic" style="background:${col(a.id)}">${esc(a.name[0]||"E")}</div><div class="f1"><div style="font-weight:600">${esc(a.name)}</div><div class="mu">${esc(a.profiles?.username||"")} · ${PL[a.platform]} · ${a.downloads} indirme</div>${a.status==="published"?'<div class="ok">Antivirüs taramasından geçti</div>':`<div class="mu">Durum: ${a.status==="scanning"?"Taranıyor":"Reddedildi"}</div>`}</div>
+${a.status==="published"&&!adm?`<button class="sm" data-a="dl" data-i="${a.id}">İndir</button>`:""}${adm&&a.status==="scanning"?`<button class="sm" data-a="pub" data-i="${a.id}">Yayınla</button><button class="sm danger" data-a="rej" data-i="${a.id}">Reddet</button>`:""}${adm||a.owner===P.id?`<button class="sm danger" data-a="del" data-i="${a.id}">${cf===a.id?"Emin misin?":"Sil"}</button>`:""}</div>`;
+async function store(){$("#app").innerHTML=`<h1>Keşfet</h1><label for="q" class="sr">Ara</label><input id="q" placeholder="Uygulama ara" value="${esc(q)}"><div id="ls" class="mu">Yükleniyor…</div>`;
+ const i=$("#q");i.oninput=e=>{q=e.target.value;fill()};await fill();async function fill(){
+ const{data,error}=await sb.from("apps").select("*,profiles(username)").eq("status","published").ilike("name","%"+q.replace(/[%_]/g,"")+"%").order("created_at",{ascending:false});
+ $("#ls").innerHTML=error?esc(error.message):(data.map(a=>appRow(a)).join("")||"Henüz uygulama yok.")}}
+function up(){$("#app").innerHTML=`<h1>Uygulama yükle</h1><label for="n">Uygulama adı</label><input id="n"><label for="d">Açıklama</label><textarea id="d" rows="3"></textarea><label for="pl">Platform</label><select id="pl"><option value="android">Android (.apk)</option><option value="windows">Windows (.exe, .msi, .zip)</option></select><label for="f">Dosya (en fazla 50 MB)</label><input id="f" type="file"><div class="err" id="er"></div><button class="btn full" data-a="send">Taramaya gönder</button><p class="mu">Yüklenen uygulama taranır. Temiz çıkarsa yayınlanır.</p>`}
+async function send(){const er=$("#er"),n=$("#n").value.trim(),f=$("#f").files[0];er.style.color="var(--er)";er.textContent="";
+ if(!n||!f){er.textContent="Ad ve dosya gerekli.";return}if(f.size>52428800){er.textContent="Dosya 50 MB'tan büyük.";return}
+ er.style.color="var(--mu)";er.textContent="Yükleniyor…";const path=`${P.id}/${Date.now()}-${f.name.replace(/[^\w.\-]/g,"_")}`;
+ const u=await sb.storage.from("apps").upload(path,f);if(u.error){er.style.color="var(--er)";er.textContent=u.error.message;return}
+ const{error}=await sb.from("apps").insert({owner:P.id,name:n,description:$("#d").value,platform:$("#pl").value,file_path:path});
+ if(error){await sb.storage.from("apps").remove([path]);er.style.color="var(--er)";er.textContent=error.message;return}
+ er.style.color="var(--ok)";er.textContent="Gönderildi. Tarama bitince yayınlanacak.";$("#n").value=""}
+async function acc(){$("#app").innerHTML=`<h1>Hesap</h1><div class="card"><div class="row" style="border:0"><div class="ic" style="background:var(--ac)">${esc(P.username[0].toUpperCase())}</div><div class="f1"><div style="font-weight:700">${esc(P.username)}</div><span class="badge">${LB[P.role]}</span></div></div></div><h2>Yüklediklerim</h2><div id="ls" class="mu">Yükleniyor…</div><button class="btn full" style="margin-top:20px;background:var(--in);color:var(--tx)" data-a="out">Çıkış yap</button>`;
+ const{data}=await sb.from("apps").select("*").eq("owner",P.id).order("created_at",{ascending:false});$("#ls").innerHTML=(data||[]).map(a=>appRow(a)).join("")||"Henüz yüklemedin."}
+async function mg(){const r=rank();$("#app").innerHTML=`<h1>${["","Moderatör paneli","Admin paneli","Kurucu paneli"][r]}</h1><div id="us"></div><h2>Tüm uygulamalar</h2><div id="ls" class="mu">Yükleniyor…</div>`;
+ const[{data:us},{data:ap}]=await Promise.all([sb.from("profiles").select("*").order("created_at"),sb.from("apps").select("*,profiles(username)").order("status",{ascending:false}).order("created_at",{ascending:false})]);
+ $("#us").innerHTML=`<h2>Kullanıcılar (${us.length})</h2><div class="card">`+us.map(u=>{const ed=RK[u.role]<r&&u.id!==P.id;
+  const rl=ed&&r>=2?`<select data-a="role" data-i="${u.id}" aria-label="Rol" style="width:auto;margin:0">${Object.keys(RK).filter(k=>RK[k]<r).map(k=>`<option value="${k}"${u.role===k?" selected":""}>${LB[k]}</option>`).join("")}</select>`:`<span class="badge">${LB[u.role]}</span>`;
+  return `<div class="row" style="flex-wrap:wrap"><div class="f1"><b>${esc(u.username)}</b>${u.banned?' <span class="mu">(askıda)</span>':""}</div>${rl}${ed?`<button class="sm danger" data-a="ban" data-i="${u.id}" data-b="${u.banned?0:1}">${u.banned?"Askıyı kaldır":"Askıya al"}</button>`:""}</div>`}).join("")+`</div>`;
+ $("#ls").innerHTML=ap.map(a=>appRow(a,true)).join("")||"Uygulama yok."}
+const fail=e=>{if(e)alert(e.message)};
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-a]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.a,i=b.dataset.i;
+ if(a==="tab"){tab=i;cf="";view()}else if(a==="mode"){mode=i;view()}else if(a==="auth")doAuth();else if(a==="send")send();
+ else if(a==="out"){await sb.auth.signOut();P=null;view()}
+ else if(a==="dl"){const{data:ap}=await sb.from("apps").select("file_path").eq("id",i).single();const{data,error}=await sb.storage.from("apps").createSignedUrl(ap.file_path,60,{download:true});if(error)return fail(error);await sb.rpc("count_download",{app:i});location.href=data.signedUrl;setTimeout(view,1500)}
+ else if(a==="del"){if(cf!==i){cf=i;return view()}cf="";const{data:ap}=await sb.from("apps").select("file_path").eq("id",i).single();const{error}=await sb.from("apps").delete().eq("id",i);if(error)return fail(error);if(ap?.file_path)await sb.storage.from("apps").remove([ap.file_path]);view()}
+ else if(a==="pub"||a==="rej"){fail((await sb.rpc("set_app_status",{app:i,new_status:a==="pub"?"published":"rejected"})).error);view()}
+ else if(a==="ban"){fail((await sb.rpc("set_banned",{target:i,flag:b.dataset.b==="1"})).error);view()}});
+document.addEventListener("change",async e=>{const s=e.target.closest("[data-a=role]");if(s){fail((await sb.rpc("set_role",{target:s.dataset.i,new_role:s.value})).error);view()}});
+boot();
+</script></body></html>
